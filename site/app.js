@@ -109,7 +109,10 @@
   draw();
 
   // ---- pipeline timing, reveal on scroll ------------------------------------------
-  document.querySelectorAll(".pipe li").forEach((li, i) => li.style.setProperty("--i", i));
+  const pipe = $(".pipe");
+  const sizePipe = () => pipe.style.setProperty("--h", (pipe.offsetHeight - 40) + "px");
+  sizePipe();
+  addEventListener("resize", sizePipe);
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return;
     e.target.classList.add("in");

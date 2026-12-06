@@ -1,67 +1,127 @@
-// cue site: install tabs, operations list, and a scripted replay of the TUI.
+// cue site: install tabs, operations datasheet, decode headings, and a scripted replay of the TUI.
 (() => {
   const $ = (s) => document.querySelector(s);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---- install tabs + copy ------------------------------------------------------
   const cmd = $("#cmd"), copy = $("#copy");
-  document.querySelectorAll(".tabs button").forEach((b) => {
+  document.querySelectorAll(".install-tabs button").forEach((b) => {
     b.addEventListener("click", () => {
-      document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+      document.querySelectorAll(".install-tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
       cmd.textContent = b.dataset.cmd;
     });
   });
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(cmd.textContent); } catch (_) { /* ignore */ }
-    copy.textContent = "copied";
-    copy.classList.remove("done"); void copy.offsetWidth; copy.classList.add("done");
+    copy.textContent = "copied ✓";
+    copy.classList.add("done");
     setTimeout(() => { copy.textContent = "copy"; copy.classList.remove("done"); }, 1600);
   });
 
-  // ---- operations -------------------------------------------------------------
-  const OPS = [
-    ["convert", "mp4 mkv webm mov mp3 wav … re-encode or instant copy", "ffmpeg -i talk.mov -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart talk-converted.mp4"],
-    ["compress", "by quality, or to a target size in MB", "ffmpeg -i talk.mov -c:v libx264 -preset medium -pix_fmt yuv420p -b:v 1690k -maxrate 2535k -bufsize 3380k -c:a aac -b:a 128k -movflags +faststart talk-small.mp4"],
-    ["trim", "fast keyframe cuts or frame-precise", "ffmpeg -ss 70.000 -i talk.mp4 -t 95.000 -map 0 -c copy -avoid_negative_ts make_zero talk-trim.mp4"],
-    ["audio", "extract, remove, or normalise loudness", "ffmpeg -i talk.mp4 -vn -c:a libmp3lame -q:a 2 talk-audio.mp3"],
-    ["gif", "palette-optimised, actually crisp", "ffmpeg -ss 3 -t 4 -i demo.mp4 -filter_complex 'fps=15,scale=480:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5' -loop 0 demo-clip.gif"],
-    ["resize", "2160p → 360p, portrait-aware", "ffmpeg -i clip.mp4 -vf scale=-2:720:flags=lanczos -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy clip-720p.mp4"],
-    ["speed", "0.25× – 4×, audio in sync and in pitch", "ffmpeg -i clip.mp4 -filter_complex '[0:v]setpts=PTS/2[v];[0:a]atempo=2[a]' -map '[v]' -map '[a]' -c:v libx264 -crf 20 -c:a aac clip-2x.mp4"],
-    ["rotate", "90° either way, 180°, mirror, flip", "ffmpeg -i clip.mp4 -vf transpose=1 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a copy clip-rotated.mp4"],
-    ["merge", "join any clips, or concat instantly", "ffmpeg -i a.mp4 -i b.mp4 -filter_complex '[0:v]scale=…[v0];[1:v]scale=…[v1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]' -map '[v]' -map '[a]' a-merged.mp4"],
-    ["frames", "thumbnail, contact sheet, every n s", "ffmpeg -i film.mp4 -vf fps=16/5400,scale=480:-2,tile=4x4:padding=6:margin=6 -frames:v 1 film-sheet.jpg"],
-    ["subtitles", "embed a track or burn it in", "ffmpeg -i film.mp4 -i film.srt -map 0:v -map 0:a? -map 1:0 -c copy -c:s mov_text film-subbed.mp4"],
-    ["info", "everything ffprobe knows, readable", "ffprobe -v error -print_format json -show_format -show_streams film.mp4"],
-  ];
-  const list = $("#op-list"), peek = $("#peek-cmd");
-  OPS.forEach(([name, desc, c], i) => {
-    const li = document.createElement("li");
-    li.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="name">${name}</span><span class="desc">${desc}</span>`;
-    const show = () => {
-      list.querySelectorAll("li.on").forEach((x) => x.classList.remove("on"));
-      li.classList.add("on");
-      peek.textContent = c;
-    };
-    li.addEventListener("mouseenter", show);
-    li.addEventListener("click", show);
-    list.appendChild(li);
-  });
-  list.firstChild.classList.add("on");
-  peek.textContent = OPS[0][2];
+  // ---- decode effect ------------------------------------------------------------
+  const GLYPHS = "!<>-_\\/[]{}—=+*^?#01";
+  const decode = (el, delay = 0) => {
+    const text = el.dataset.text;
+    if (reduce || !text) return;
+    const chars = [...text];
+    let frame = 0;
+    const total = 14 + chars.length * 1.4;
+    setTimeout(() => {
+      const t = setInterval(() => {
+        el.textContent = chars.map((c, i) => c === " " ? " " : frame > i * 1.4 + 8 ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]).join("");
+        if (++frame > total) { clearInterval(t); el.textContent = text; }
+      }, 32);
+    }, delay);
+  };
+  document.querySelectorAll("h1 .decode").forEach((el, i) => decode(el, 120 + i * 140));
 
-  // ---- reveal on scroll ---------------------------------------------------------
-  const io = new IntersectionObserver((es) => es.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0.15 });
-  document.querySelectorAll(".ops, .notes .note-card").forEach((el, i) => {
-    el.classList.add("reveal");
-    el.style.transitionDelay = (el.classList.contains("note-card") ? (i % 3) * 90 : 0) + "ms";
-    io.observe(el);
+  // ---- operations ----------------------------------------------------------------
+  // [name, desc, flags, command, note]
+  const OPS = [
+    ["convert", "mp4 mkv webm mov mp3 wav …", "--format --mode --quality", "ffmpeg -i talk.mov -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart talk-converted.mp4", "copy mode rewraps streams without re-encoding: instant and lossless when the codec fits the container."],
+    ["compress", "by quality, or to a target size", "--by --level --size --codec", "ffmpeg -i talk.mov -c:v libx264 -preset medium -pix_fmt yuv420p -b:v 131k -maxrate 196k -bufsize 262k -c:a aac -b:a 128k -movflags +faststart talk-small.mp4", "--size 25 works out the bitrate from the duration so the file lands under 25 MB. h265 is ~40% smaller again."],
+    ["trim", "cut by start / end", "--start --end --mode", "ffmpeg -ss 70.000 -i talk.mp4 -t 95.000 -map 0 -c copy -avoid_negative_ts make_zero talk-trim.mp4", "fast copies streams and snaps to keyframes. precise re-encodes for frame-exact cuts. times accept 90, 1:30, 00:01:30.5 or 1m30s."],
+    ["audio", "extract, remove, normalise", "--action --format --quality", "ffmpeg -i talk.mp4 -vn -c:a libmp3lame -q:a 2 talk-audio.mp3", "normalise runs EBU R128 loudnorm, the same target streaming services use."],
+    ["gif", "palette-optimised gifs", "--start --length --width --fps", "ffmpeg -ss 3 -t 4 -i demo.mp4 -filter_complex 'fps=15,scale=480:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5' -loop 0 demo-clip.gif", "builds a custom palette per clip, so gifs come out sharp instead of banded."],
+    ["resize", "2160p → 360p or custom", "--to --width", "ffmpeg -i clip.mp4 -vf scale=-2:720:flags=lanczos -c:v libx264 -crf 20 -pix_fmt yuv420p -c:a copy clip-720p.mp4", "portrait-aware: for vertical video the preset applies to the short side."],
+    ["speed", "0.25× – 4×, pitch kept", "--factor", "ffmpeg -i clip.mp4 -filter_complex '[0:v]setpts=PTS/2[v];[0:a]atempo=2[a]' -map '[v]' -map '[a]' -c:v libx264 -crf 20 -c:a aac clip-2x.mp4", "chains atempo filters past ffmpeg's 0.5–2× limit so audio stays in sync and in pitch."],
+    ["rotate", "90° 180° mirror flip", "--how", "ffmpeg -i clip.mp4 -vf transpose=1 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a copy clip-rotated.mp4", "fixes sideways phone footage in one step."],
+    ["merge", "join clips end to end", "--mode", "ffmpeg -i a.mp4 -i b.mp4 -filter_complex '[0:v]scale=1920:1080:…,pad=…[v0];[1:v]…[v1];[v0][a0][v1][a1]concat=n=2:v=1:a=1[v][a]' -map '[v]' -map '[a]' a-merged.mp4", "safe scales, pads and resamples so any clips join. fast uses the concat demuxer when clips already match."],
+    ["frames", "thumbnail · sheet · every n s", "--kind --at --every --format", "ffmpeg -i film.mp4 -vf fps=16/5400,scale=480:-2,tile=4x4:padding=6:margin=6 -frames:v 1 film-sheet.jpg", "sheet samples 16 frames evenly across the whole video into one 4×4 contact sheet."],
+    ["subtitles", "embed or burn in", "--file --mode", "ffmpeg -i film.mp4 -i film.srt -map 0:v -map 0:a? -map 1:0 -c copy -c:s mov_text film-subbed.mp4", "picks up film.srt next to film.mp4 automatically. burn needs an ffmpeg built with libass."],
+    ["info", "what's inside a file", "--json", "ffprobe -v error -print_format json -show_format -show_streams film.mp4", "streams, codecs, bitrates, frame rate and channels, laid out readably. --json for the raw output."],
+  ];
+  const table = $("#op-table"), filter = $("#filter"), count = $("#count");
+  const dName = $("#d-name"), dFlags = $("#d-flags"), dCmd = $("#d-cmd"), dNote = $("#d-note");
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const hl = (c) => esc(c).split(" ").map((w, i) => {
+    if (i === 0) return `<span class="k">${w}</span>`;
+    if (/^-[a-z:]/i.test(w)) return `<span class="f">${w}</span>`;
+    if (w.startsWith("'")) return `<span class="s">${w}</span>`;
+    return w;
+  }).join(" ");
+  let selected = 0;
+  const show = (i) => {
+    selected = i;
+    const [n, , f, c, note] = OPS[i];
+    dName.textContent = n;
+    dFlags.textContent = f;
+    dCmd.innerHTML = "<span class=\"cm\">$ cue " + n + " …  # runs:</span>\n" + hl(c);
+    dNote.textContent = note;
+    table.querySelectorAll("li[data-i]").forEach((li) => li.setAttribute("aria-selected", +li.dataset.i === i));
+  };
+  const draw = () => {
+    const q = filter.value.trim().toLowerCase();
+    table.innerHTML = "";
+    let shown = 0;
+    OPS.forEach(([n, d], i) => {
+      if (q && !n.includes(q) && !d.toLowerCase().includes(q)) return;
+      shown++;
+      const li = document.createElement("li");
+      li.dataset.i = i;
+      li.setAttribute("role", "option");
+      li.innerHTML = `<span class="n">${String(i + 1).padStart(2, "0")}</span><span class="name">${n}</span><span class="desc">${esc(d)}</span>`;
+      li.addEventListener("click", () => show(i));
+      li.addEventListener("mouseenter", () => matchMedia("(hover: hover)").matches && show(i));
+      table.appendChild(li);
+    });
+    if (!shown) table.innerHTML = '<li class="empty">no match · esc to clear</li>';
+    count.textContent = `${shown}/${OPS.length}`;
+    const first = table.querySelector("li[data-i]");
+    if (first && !table.querySelector(`li[data-i="${selected}"]`)) show(+first.dataset.i);
+    else show(selected);
+  };
+  filter.addEventListener("input", draw);
+  filter.addEventListener("keydown", (e) => {
+    const items = [...table.querySelectorAll("li[data-i]")].map((li) => +li.dataset.i);
+    const at = items.indexOf(selected);
+    if (e.key === "Escape") { filter.value = ""; draw(); filter.blur(); }
+    if (e.key === "ArrowDown" && items.length) { e.preventDefault(); show(items[(at + 1) % items.length]); }
+    if (e.key === "ArrowUp" && items.length) { e.preventDefault(); show(items[(at - 1 + items.length) % items.length]); }
   });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== filter) {
+      e.preventDefault();
+      filter.focus({ preventScroll: true });
+      $("#ops").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+  });
+  draw();
+
+  // ---- pipeline timing, reveal on scroll ------------------------------------------
+  document.querySelectorAll(".pipe li").forEach((li, i) => li.style.setProperty("--i", i));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    e.target.querySelectorAll(".decode-on-view").forEach((el) => decode(el, 80));
+    io.unobserve(e.target);
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".block").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
 
   // ---- terminal replay ----------------------------------------------------------
   const W = 68, H = 19;
   const screen = $("#screen"), caption = $("#caption");
-  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
   const seg = (cls, text) => ({ cls, text });
   const len = (segs) => segs.reduce((n, s) => n + [...s.text].length, 0);
   const pad = (s, n) => s + " ".repeat(Math.max(0, n - [...s].length));
@@ -173,7 +233,7 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const say = (s) => { caption.textContent = s; };
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 
   async function loop() {
     if (reduce) { render(done()); say("a 412 MB interview, squeezed for Discord"); return; }

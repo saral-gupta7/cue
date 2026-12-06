@@ -4,95 +4,156 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>cue · ffmpeg, minus the man page</title>
-  <meta name="description" content="cue is a calm terminal UI for ffmpeg. Convert, compress, trim, gif, resize, merge and more, with the real ffmpeg command always on screen.">
-  <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="cue is a terminal UI for ffmpeg. Convert, compress, trim, gif, resize, merge and more, with the real ffmpeg command always on screen.">
+  <meta name="theme-color" content="#0A0A09">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://cue.srlgpta.xyz/">
   <meta property="og:title" content="cue · ffmpeg, minus the man page">
-  <meta property="og:description" content="A calm terminal UI for ffmpeg. Pick a file, pick a few options, watch it run.">
+  <meta property="og:description" content="A terminal UI for ffmpeg. Pick a file, pick a few options, watch it run.">
   <meta property="og:url" content="https://cue.srlgpta.xyz/">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://cue.srlgpta.xyz/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="page">
-    <header class="top rise" style="--d:0">
-      <a class="mark" href="/" aria-label="cue home"><span class="light" aria-hidden="true"></span>cue</a>
+  <header class="bar">
+    <div class="bar-in">
+      <a class="mark" href="/" aria-label="cue home"><span class="light" aria-hidden="true"></span>cue<span class="ver">v0.1.0</span></a>
+      <span class="crumbs" aria-hidden="true"><span>~/cue</span><span class="sep">⎇</span><span>main</span><span class="sep">@</span><span class="hash">b1e2db4</span></span>
       <nav>
-        <a href="#ops">operations</a>
-        <a href="#install">install</a>
-        <a href="https://github.com/saral-gupta7/cue" target="_blank" rel="noreferrer">github ↗</a>
+        <a href="#ops">ops</a>
+        <a href="#keys">keys</a>
+        <a href="https://github.com/saral-gupta7/cue/releases" target="_blank" rel="noreferrer">releases</a>
+        <a class="gh" href="https://github.com/saral-gupta7/cue" target="_blank" rel="noreferrer">github ↗</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <main>
-      <section class="hero">
-        <p class="eyebrow rise" style="--d:1"><span>v0.1</span> a terminal ui for ffmpeg</p>
-        <h1 class="rise" style="--d:2">ffmpeg, <em>minus the<br>man page.</em></h1>
-        <p class="lead rise" style="--d:3">Convert, compress, trim, gif, resize, merge and more. Pick a file, pick a few options, watch it run. The real ffmpeg command stays on screen, so you pick it up as you go.</p>
+  <main class="wrap">
+    <!-- hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="tags"><span>[ tui ]</span><span>[ cli ]</span><span>[ go ]</span><span class="ok">● ffmpeg ≥ 5</span></p>
+        <h1><span class="decode" data-text="ffmpeg,">ffmpeg,</span><br><span class="decode" data-text="minus the">minus the</span><br><s class="decode" data-text="man page.">man page.</s></h1>
+        <p class="sub"><span class="cm">//</span> a terminal UI for the ffmpeg jobs you keep googling. pick a file, pick a few options, watch it run. the real command stays on screen, so you learn it as you go.</p>
 
-        <div class="install rise" id="install" style="--d:4">
-          <div class="tabs" role="tablist">
-            <button role="tab" aria-selected="true" data-cmd="curl -fsSL https://cue.srlgpta.xyz/install.sh | sh">script</button>
+        <div class="install" id="install">
+          <div class="install-tabs" role="tablist" aria-label="Install method">
+            <button role="tab" aria-selected="true" data-cmd="curl -fsSL https://cue.srlgpta.xyz/install.sh | sh">curl</button>
             <button role="tab" aria-selected="false" data-cmd="go install github.com/saral-gupta7/cue/cmd/cue@latest">go</button>
-            <a class="tab-link" href="https://github.com/saral-gupta7/cue/releases" target="_blank" rel="noreferrer">binaries ↗</a>
+            <a href="https://github.com/saral-gupta7/cue/releases/latest" target="_blank" rel="noreferrer">binary ↗</a>
           </div>
-          <div class="cmd">
-            <span class="prompt" aria-hidden="true">$</span>
+          <div class="install-cmd">
+            <span class="ps" aria-hidden="true">$</span>
             <code id="cmd">curl -fsSL https://cue.srlgpta.xyz/install.sh | sh</code>
             <button class="copy" id="copy" aria-label="Copy install command">copy</button>
           </div>
-          <p class="note">needs ffmpeg · <code>brew install ffmpeg</code> · then just run <code>cue</code></p>
+          <p class="install-note"><span class="cm">#</span> needs ffmpeg → <code>brew install ffmpeg</code> · then run <code>cue</code></p>
         </div>
-      </section>
 
-      <section class="stage rise" style="--d:5" aria-label="cue in action">
-        <div class="term" id="term" aria-hidden="true">
-          <div class="term-bar"><i></i><i></i><i></i><span id="term-title">~/videos — cue</span></div>
+        <dl class="stats">
+          <div><dt>ops</dt><dd data-count="12">12</dd></div>
+          <div><dt>binary</dt><dd>5.5<small>MB</small></dd></div>
+          <div><dt>config files</dt><dd data-count="0">0</dd></div>
+          <div><dt>targets</dt><dd data-count="6">6</dd></div>
+        </dl>
+      </div>
+
+      <figure class="fig hero-fig">
+        <figcaption><span>fig.01</span><span>live replay · compress → 25 MB</span><span class="rec">● rec</span></figcaption>
+        <div class="term" aria-hidden="true">
+          <div class="term-bar"><i></i><i></i><i></i><span>~/videos — cue</span></div>
           <pre id="screen"></pre>
         </div>
-        <p class="caption"><span class="tick"></span><span id="caption">pick an operation</span></p>
-      </section>
+        <p class="caption"><span class="cm">›</span> <span id="caption">pick an operation</span></p>
+      </figure>
+    </section>
 
-      <section class="ops" id="ops">
-        <div class="section-head">
-          <h2>Twelve things, <em>done well.</em></h2>
-          <p>The ffmpeg jobs people actually search for, with sensible defaults. Hover one to see what cue runs.</p>
-        </div>
-        <ol class="op-list" id="op-list"></ol>
-        <div class="peek" id="peek"><span class="peek-label">runs</span><code id="peek-cmd">hover an operation</code></div>
-      </section>
+    <!-- signal path -->
+    <section class="block" id="how">
+      <div class="block-head">
+        <p class="label"><span class="decode-on-view" data-text="§01">§01</span> signal path</p>
+        <h2>Small layer, <span class="dim">real ffmpeg.</span></h2>
+        <p class="lede">cue doesn't reimplement anything. It reads the file, turns your choices into an ffmpeg command, runs it, and reports progress from ffmpeg's own output.</p>
+      </div>
+      <figure class="fig">
+        <figcaption><span>fig.02</span><span>what happens when you press enter</span></figcaption>
+        <ol class="pipe">
+          <li><b>input</b><span>talk.mov</span><code>412 MB · h264</code></li>
+          <li><b>probe</b><span>read streams</span><code>ffprobe -show_streams</code></li>
+          <li><b>plan</b><span>options → flags</span><code>op.Build(values)</code></li>
+          <li><b>run</b><span>live progress</span><code>-progress pipe:1</code></li>
+          <li><b>output</b><span>talk-small.mp4</span><code>24.6 MB · never overwrites</code></li>
+        </ol>
+      </figure>
+    </section>
 
-      <section class="notes">
-        <div class="note-card">
-          <span class="num">01</span>
-          <h3>Never overwrites</h3>
-          <p>Outputs land beside the input as <code>talk-trim.mp4</code>, <code>talk-small.mp4</code>. Your originals stay untouched.</p>
+    <!-- ops -->
+    <section class="block" id="ops">
+      <div class="block-head">
+        <p class="label"><span class="decode-on-view" data-text="§02">§02</span> operations</p>
+        <h2>Twelve jobs, <span class="dim">sane defaults.</span></h2>
+        <p class="lede">The ffmpeg jobs people actually search for. Select one to see the command cue builds.</p>
+      </div>
+      <div class="sheet">
+        <label class="filter"><span class="ps">&gt;</span><input id="filter" type="text" placeholder="filter ops…  (press /)" autocomplete="off" spellcheck="false" aria-label="Filter operations"><span class="count" id="count">12/12</span></label>
+        <div class="sheet-grid">
+          <ol class="op-table" id="op-table" role="listbox" aria-label="Operations"></ol>
+          <div class="op-detail" id="op-detail" aria-live="polite">
+            <p class="op-detail-head"><span id="d-name">convert</span><span class="dim" id="d-flags"></span></p>
+            <pre id="d-cmd"></pre>
+            <p class="op-detail-note" id="d-note"></p>
+          </div>
         </div>
-        <div class="note-card">
-          <span class="num">02</span>
-          <h3>Chains naturally</h3>
-          <p>Press <kbd>n</kbd> when a job finishes to feed the result into the next one: trim, then compress, then gif.</p>
-        </div>
-        <div class="note-card">
-          <span class="num">03</span>
-          <h3>Scripts too</h3>
-          <p>Every operation is a subcommand: <code>cue compress talk.mov --size 25</code>. Add <code>-n</code> to print the command instead.</p>
-        </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
-    <footer class="foot">
-      <span>made by <a href="https://srlgpta.xyz" target="_blank" rel="noreferrer">saral</a>, who forgot the ffmpeg flags one time too many</span>
-      <span>MIT · <a href="https://github.com/saral-gupta7/cue" target="_blank" rel="noreferrer">source</a></span>
-    </footer>
-  </div>
+    <!-- keys + cli -->
+    <section class="block split" id="keys">
+      <div>
+        <div class="block-head">
+          <p class="label"><span class="decode-on-view" data-text="§03">§03</span> keymap</p>
+          <h2>Keyboard first.</h2>
+        </div>
+        <ul class="keys">
+          <li><kbd>↑</kbd><kbd>↓</kbd><span>move</span></li>
+          <li><kbd>type</kbd><span>filter anything</span></li>
+          <li><kbd>←</kbd><kbd>→</kbd><span>change option</span></li>
+          <li><kbd>enter</kbd><span>next / run</span></li>
+          <li><kbd>ctrl</kbd><kbd>r</kbd><span>run from anywhere</span></li>
+          <li><kbd>n</kbd><span>chain result → next op</span></li>
+          <li><kbd>o</kbd><span>open the output</span></li>
+          <li><kbd>c</kbd><span>copy ffmpeg command</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="block-head">
+          <p class="label"><span class="decode-on-view" data-text="§04">§04</span> scripting</p>
+          <h2>Or skip the UI.</h2>
+        </div>
+        <pre class="code"><span class="cm"># every op is a subcommand, flags mirror the form</span>
+<span class="ps">$</span> cue compress talk.mov <span class="fl">--size</span> 25
+<span class="ps">$</span> cue trim talk.mp4 <span class="fl">--start</span> 1:10 <span class="fl">--end</span> 2:45
+<span class="ps">$</span> cue gif demo.mp4 <span class="fl">--length</span> 4 <span class="fl">--width</span> 640
+<span class="ps">$</span> cue convert *.wav <span class="fl">--format</span> mp3   <span class="cm"># once per file</span>
+
+<span class="cm"># see the command without running it</span>
+<span class="ps">$</span> cue resize clip.mp4 <span class="fl">--to</span> 720p <span class="fl">-n</span>
+<span class="out">ffmpeg -i clip.mp4 -vf scale=-2:720:flags=lanczos …</span></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <span><span class="cm">build</span> b1e2db4 · go 1.26 · darwin linux windows × amd64 arm64 · MIT</span>
+      <span>made by <a href="https://srlgpta.xyz" target="_blank" rel="noreferrer">saral</a>, who forgot the ffmpeg flags one time too many · <a href="https://github.com/saral-gupta7/cue" target="_blank" rel="noreferrer">source</a></span>
+    </div>
+  </footer>
   <script src="/app.js" defer></script>
 </body>
 </html>

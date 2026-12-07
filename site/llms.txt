@@ -1,0 +1,57 @@
+# cue
+
+> cue is an open-source terminal UI for ffmpeg. Convert, compress, trim, make GIFs, resize, change speed, merge, extract frames and add subtitles by picking a file and a few options, with the real ffmpeg command always on screen. Written in Go.
+
+- Website: https://cue.srlgpta.xyz/
+- Source: https://github.com/saral-gupta7/cue
+- Releases: https://github.com/saral-gupta7/cue/releases/latest
+- License: MIT
+- Author: Saral Gupta (https://srlgpta.xyz)
+
+## Install
+
+Requires ffmpeg: brew install ffmpeg.
+
+```sh
+curl -fsSL https://cue.srlgpta.xyz/install.sh | sh                          # macOS / Linux
+go install github.com/saral-gupta7/cue/cmd/cue@latest      # Go 1.26+
+```
+
+Prebuilt binaries for macOS, Linux and Windows (amd64, arm64): https://github.com/saral-gupta7/cue/releases/latest
+
+## What it does
+
+- convert between mp4, mkv, webm, mov, mp3, m4a, opus, flac and wav (re-encode or stream copy)
+- compress by quality or to a target size in MB (e.g. 25 MB for Discord), h264 or h265
+- trim with fast keyframe or frame-accurate cuts
+- high-quality two-pass palette GIFs
+- resize, speed 0.25x to 4x with pitch-correct audio, rotate, merge clips
+- extract audio, remove audio, normalise loudness (EBU R128)
+- thumbnails, contact sheets, subtitles (embed or burn in), ffprobe info
+- the exact ffmpeg command is shown live; never overwrites files
+
+## Usage
+
+```sh
+cue                                 # open the UI in the current folder
+cue compress talk.mov --size 25
+cue trim talk.mp4 --start 1:10 --end 2:45 --mode precise
+cue gif demo.mp4 --start 3 --length 4 --width 640
+cue resize clip.mp4 --to 720p --dry-run   # just print the ffmpeg command
+```
+
+Run `cue --help` or `cue <command> --help` for every flag.
+
+## FAQ
+
+### How do I compress a video to under 25 MB for Discord with ffmpeg?
+Run cue compress video.mp4 --size 25. cue works out the bitrate and runs ffmpeg for you, and shows the exact ffmpeg command it used.
+
+### Is there a GUI or TUI for ffmpeg?
+cue is a terminal UI for ffmpeg: pick a file and an operation (convert, compress, trim, gif, resize, merge and more), adjust a few options and watch it run, with the real ffmpeg command on screen.
+
+## Related tools by the same author
+
+- pixel: https://pixel.srlgpta.xyz/
+- ports: https://ports.srlgpta.xyz/
+- vidlet: https://vidlet.srlgpta.xyz/

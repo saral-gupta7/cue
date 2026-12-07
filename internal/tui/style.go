@@ -7,7 +7,6 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
-// palette is cue's single theme: quiet greys and one warm "cue light" amber.
 type palette struct {
 	Accent, AccentDim, Fg, Muted, Faint, Border, Sel, OK, Err color.Color
 }
@@ -26,12 +25,11 @@ var light = palette{
 	OK: lipgloss.Color("#2F7D32"), Err: lipgloss.Color("#C2362B"),
 }
 
-// styles are derived from the palette once per background change.
 type styles struct {
-	p                                 palette
-	Accent, Fg, Muted, Faint, Bold    lipgloss.Style
-	OK, Err                           lipgloss.Style
-	Sel, Key, Box, Cmd, Title, Hint   lipgloss.Style
+	p                               palette
+	Accent, Fg, Muted, Faint, Bold  lipgloss.Style
+	OK, Err                         lipgloss.Style
+	Sel, Key, Box, Cmd, Title, Hint lipgloss.Style
 }
 
 func newStyles(p palette) styles {
@@ -52,7 +50,6 @@ func newStyles(p palette) styles {
 	return s
 }
 
-// help renders "key action · key action".
 func (s styles) help(pairs ...string) string {
 	var parts []string
 	for i := 0; i+1 < len(pairs); i += 2 {
@@ -61,7 +58,6 @@ func (s styles) help(pairs ...string) string {
 	return strings.Join(parts, s.Faint.Render("  ·  "))
 }
 
-// bar draws a progress bar of width w filled to pct (0..1) with a soft head.
 func (s styles) bar(w int, pct float64) string {
 	if w < 4 {
 		w = 4

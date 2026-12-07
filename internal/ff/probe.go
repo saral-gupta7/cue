@@ -1,4 +1,3 @@
-// Package ff wraps the ffmpeg and ffprobe binaries.
 package ff
 
 import (
@@ -11,7 +10,6 @@ import (
 	"strings"
 )
 
-// Stream is one audio, video or subtitle stream in a file.
 type Stream struct {
 	Index      int    `json:"index"`
 	Type       string `json:"codec_type"`
@@ -33,7 +31,6 @@ type Stream struct {
 	} `json:"disposition"`
 }
 
-// Info is what ffprobe knows about a media file.
 type Info struct {
 	Path     string
 	Size     int64
@@ -43,7 +40,6 @@ type Info struct {
 	Streams  []Stream
 }
 
-// Video returns the first real video stream (not cover art), if any.
 func (i *Info) Video() *Stream {
 	for k := range i.Streams {
 		s := &i.Streams[k]
@@ -54,7 +50,6 @@ func (i *Info) Video() *Stream {
 	return nil
 }
 
-// Audio returns the first audio stream, if any.
 func (i *Info) Audio() *Stream {
 	for k := range i.Streams {
 		if i.Streams[k].Type == "audio" {
@@ -64,7 +59,6 @@ func (i *Info) Audio() *Stream {
 	return nil
 }
 
-// FPS returns the video frame rate as a float (0 if unknown).
 func (s *Stream) FPS() float64 {
 	if s == nil {
 		return 0
@@ -81,7 +75,6 @@ func (s *Stream) FPS() float64 {
 	return a / b
 }
 
-// Probe runs ffprobe on path.
 func Probe(ctx context.Context, path string) (*Info, error) {
 	st, err := os.Stat(path)
 	if err != nil {
@@ -123,7 +116,6 @@ func lastLine(s string) string {
 	return lines[len(lines)-1]
 }
 
-// Summary is a one-line description: "12:41 · 1920×1080 · h264 · 412 MB".
 func (i *Info) Summary() string {
 	var parts []string
 	if i.Duration > 0 {
@@ -146,7 +138,6 @@ func fmtDur(sec float64) string {
 	return fmt.Sprintf("%d:%02d", s/60, s%60)
 }
 
-// HumanSize formats bytes as "412 MB".
 func HumanSize(n int64) string {
 	const unit = 1024
 	if n < unit {

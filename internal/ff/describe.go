@@ -7,13 +7,11 @@ import (
 	"strings"
 )
 
-// Section is a titled group of label/value rows.
 type Section struct {
 	Title string
 	Rows  [][2]string
 }
 
-// Describe turns probe info into readable sections.
 func (i *Info) Describe() []Section {
 	file := Section{Title: "file", Rows: [][2]string{
 		{"name", filepath.Base(i.Path)},
@@ -74,7 +72,6 @@ func kbps(b int64) string {
 	return fmt.Sprintf("%d kb/s", b/1000)
 }
 
-// Brief is a compact single-section summary for previews.
 func (i *Info) Brief() Section {
 	sec := Section{Title: "preview"}
 	if i.Duration > 0 {

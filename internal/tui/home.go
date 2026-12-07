@@ -39,7 +39,6 @@ func (h *homeModel) selectOp(name string) {
 	}
 }
 
-// key handles a key; it returns the chosen op when enter is pressed.
 func (h *homeModel) key(msg tea.KeyPressMsg) (*ops.Op, bool) {
 	items := h.items()
 	switch msg.String() {

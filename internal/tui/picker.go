@@ -5,27 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 
 	"github.com/saral-gupta7/cue/internal/ff"
-	"github.com/saral-gupta7/cue/internal/ops"
 )
-
-var mediaExt = map[string]bool{}
-
-func init() {
-	for _, e := range strings.Fields("mp4 mkv mov webm avi m4v flv wmv mpg mpeg ts m2ts mts 3gp ogv gif mp3 m4a aac wav flac ogg opus wma aiff aif alac") {
-		mediaExt["."+e] = true
-	}
-}
-
-// IsMedia reports whether path looks like an audio or video file.
-func IsMedia(path string) bool { return mediaExt[strings.ToLower(filepath.Ext(path))] }
 
 type entry struct {
 	name  string
@@ -56,7 +42,7 @@ type pickerModel struct {
 	hidden  bool
 	multi   bool
 	marked  []string
-	want    string // name to focus after loading
+	want    string
 	probes  map[string]probeMsg
 }
 
@@ -96,10 +82,10 @@ func (p pickerModel) load() tea.Cmd {
 		}
 		sort.SliceStable(out, func(i, j int) bool {
 			if out[i].dir != out[j].dir {
-				return !out[i].dir // media first: that's what you came for
+				return !out[i].dir
 			}
 			if !out[i].dir {
-				return out[i].mtime.After(out[j].mtime) // newest media first
+				return out[i].mtime.After(out[j].mtime)
 			}
 			return strings.ToLower(out[i].name) < strings.ToLower(out[j].name)
 		})
@@ -186,7 +172,6 @@ func (p *pickerModel) toggle(path string) {
 	p.marked = append(p.marked, path)
 }
 
-// key handles a key press; it returns the chosen files once the user confirms.
 func (p *pickerModel) key(msg tea.KeyPressMsg) ([]string, tea.Cmd) {
 	vis := p.visible()
 	n := len(vis)
@@ -282,145 +267,4 @@ func (p *pickerModel) up() tea.Cmd {
 	p.dir = parent
 	p.filter = ""
 	return p.load()
-}
-
-func (p pickerModel) help(st styles) string {
-	if p.multi {
-		return st.help("space", "mark", "enter", "mark / done", "←", "up a folder", "type", "filter", "esc", "back")
-	}
-	return st.help("↑↓", "move", "enter", "choose", "←", "up a folder", "~", "home", "type", "filter", "esc", "back")
-}
-
-func tildify(p string) string {
-	if home, err := os.UserHomeDir(); err == nil && strings.HasPrefix(p, home) {
-		return "~" + strings.TrimPrefix(p, home)
-	}
-	return p
-}
-
-func (p *pickerModel) view(st styles, w, h int, op *ops.Op) string {
-	title := "pick a file"
-	if p.multi {
-		title = "pick the clips to merge, in order"
-	}
-	head := st.Title.Render(title) + "  " + st.Faint.Render(truncate(tildify(p.dir), w-lipgloss.Width(title)-4))
-	if p.filter != "" {
-		head += "\n" + st.Fg.Render("filter ") + st.Accent.Render(p.filter+"▏")
-	} else if p.multi {
-		head += "\n" + st.Muted.Render(strconv.Itoa(len(p.marked))+" marked") + st.Faint.Render(" · need at least 2")
-	}
-	listW := w
-	showSide := w >= 72
-	if showSide {
-		listW = w * 55 / 100
-	}
-	rows := max(3, h-4)
-	vis := p.visible()
-	if p.cursor < p.offset {
-		p.offset = p.cursor
-	}
-	if p.cursor >= p.offset+rows {
-		p.offset = p.cursor - rows + 1
-	}
-	var lines []string
-	if p.err != nil {
-		lines = append(lines, st.Err.Render(p.err.Error()))
-	} else if len(vis) == 0 {
-		msg := "no media files here · ← to go up"
-		if p.filter != "" {
-			msg = "nothing matches · esc to clear"
-		}
-		lines = append(lines, st.Faint.Render(msg))
-	}
-	for i := p.offset; i < len(vis) && i < p.offset+rows; i++ {
-		e := vis[i]
-		mark := "  "
-		if n := p.isMarked(filepath.Join(p.dir, e.name)); n > 0 {
-			mark = st.Accent.Render(strconv.Itoa(n)) + " "
-			if n > 9 {
-				mark = st.Accent.Render("•") + " "
-			}
-		}
-		name, meta := e.name, ff.HumanSize(e.size)
-		if e.dir {
-			name, meta = e.name+"/", ""
-		}
-		nameW := listW - 14
-		line := padRight(truncate(name, nameW), nameW)
-		if i == p.cursor {
-			line = st.Accent.Render("▸") + mark + st.Bold.Render(line) + " " + st.Muted.Render(padLeft(meta, 9))
-		} else if e.dir {
-			line = " " + mark + st.Muted.Render(line) + " " + st.Faint.Render(padLeft(meta, 9))
-		} else {
-			line = " " + mark + st.Fg.Render(line) + " " + st.Faint.Render(padLeft(meta, 9))
-		}
-		lines = append(lines, line)
-	}
-	list := strings.Join(lines, "\n")
-	if !showSide {
-		return head + "\n\n" + list
-	}
-	side := p.side(st, w-listW-4)
-	return head + "\n\n" + lipgloss.JoinHorizontal(lipgloss.Top, lipgloss.NewStyle().Width(listW).Render(list), "    ", side)
-}
-
-func (p *pickerModel) side(st styles, w int) string {
-	e, ok := p.current()
-	if !ok {
-		return ""
-	}
-	if e.dir {
-		return st.Faint.Render("folder")
-	}
-	pr, ok := p.probes[filepath.Join(p.dir, e.name)]
-	switch {
-	case !ok || (pr.info == nil && pr.err == nil):
-		return st.Faint.Render("reading…")
-	case pr.err != nil:
-		return st.Err.Render(truncate(pr.err.Error(), w))
-	}
-	return renderSections(st, []ff.Section{pr.info.Brief()}, w)
-}
-
-func padLeft(s string, n int) string {
-	if r := len([]rune(s)); r < n {
-		return strings.Repeat(" ", n-r) + s
-	}
-	return s
-}
-
-// renderSections draws label/value groups.
-func renderSections(st styles, secs []ff.Section, w int) string {
-	var b strings.Builder
-	for i, s := range secs {
-		if i > 0 {
-			b.WriteString("\n")
-		}
-		b.WriteString(st.Accent.Render(s.Title) + "\n")
-		for _, r := range s.Rows {
-			b.WriteString(st.Faint.Render(padRight(r[0], 12)) + st.Fg.Render(truncate(r[1], max(8, w-12))) + "\n")
-		}
-	}
-	return strings.TrimRight(b.String(), "\n")
-}
-
-// Rel shortens path to be relative to the working directory when it lives
-// inside it, so commands stay readable and copy-pasteable.
-func Rel(path string) string {
-	cwd, err := os.Getwd()
-	if err != nil {
-		return path
-	}
-	if r, err := filepath.Rel(cwd, path); err == nil && !strings.HasPrefix(r, "..") {
-		return r
-	}
-	return path
-}
-
-func relAll(ps []string) []string {
-	out := make([]string, len(ps))
-	for i, p := range ps {
-		out[i] = Rel(p)
-	}
-	return out
 }

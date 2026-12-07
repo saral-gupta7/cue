@@ -72,7 +72,6 @@ func (f *formModel) plan() (*ops.Plan, error) {
 	return f.op.Build(f.inputs, f.vals)
 }
 
-// focus focuses the text input under the cursor (if any).
 func (f *formModel) focus() tea.Cmd {
 	rows := f.rows()
 	var cmd tea.Cmd
@@ -106,7 +105,6 @@ func (f *formModel) update(msg tea.Msg) tea.Cmd {
 	return nil
 }
 
-// key handles a key; run is true when the user hits the run button.
 func (f *formModel) key(msg tea.KeyPressMsg) (run bool, cmd tea.Cmd) {
 	rows := f.rows()
 	onRun := f.cursor >= len(rows)
@@ -229,7 +227,6 @@ func (f *formModel) choiceView(st styles, fd ops.Field, sel bool) string {
 	return strings.Join(parts, "  ")
 }
 
-// commandView highlights the ffmpeg command: flags muted, values bright.
 func commandView(st styles, args []string, w int) string {
 	var parts []string
 	parts = append(parts, st.Accent.Render("ffmpeg"))

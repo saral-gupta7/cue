@@ -10,7 +10,6 @@ import (
 	"time"
 )
 
-// Parse turns a time string into seconds.
 func Parse(s string) (float64, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -38,7 +37,6 @@ func Parse(s string) (float64, error) {
 	return total, nil
 }
 
-// Format renders seconds as h:mm:ss or m:ss (with tenths when fractional).
 func Format(sec float64) string {
 	if sec < 0 || math.IsNaN(sec) {
 		sec = 0
@@ -56,7 +54,6 @@ func Format(sec float64) string {
 	return out
 }
 
-// FF renders seconds in the form ffmpeg expects (seconds with millis).
 func FF(sec float64) string {
 	return strconv.FormatFloat(sec, 'f', 3, 64)
 }

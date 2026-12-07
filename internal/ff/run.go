@@ -12,20 +12,16 @@ import (
 	"sync"
 )
 
-// Progress is one update from a running ffmpeg.
 type Progress struct {
-	Done    float64 // seconds of output written
+	Done    float64
 	Total   float64 // expected output length in seconds (0 = unknown)
-	Speed   float64 // e.g. 3.2 for 3.2×
-	Size    int64   // bytes written so far
+	Speed   float64
+	Size    int64
 	Percent float64 // 0..1, or -1 when unknown
 }
 
-// BaseArgs are prepended to every ffmpeg call cue makes.
 var BaseArgs = []string{"-hide_banner", "-nostdin", "-y", "-loglevel", "error", "-progress", "pipe:1", "-nostats"}
 
-// Command renders args as a copy-pasteable shell command (without cue's
-// progress plumbing).
 func Command(args []string) string {
 	var b strings.Builder
 	b.WriteString("ffmpeg")
@@ -38,7 +34,6 @@ func Command(args []string) string {
 
 var safeArg = regexp.MustCompile(`^[A-Za-z0-9_@%+=:,./-]+$`)
 
-// Quote shell-quotes s when needed.
 func Quote(s string) string {
 	if s != "" && safeArg.MatchString(s) {
 		return s
@@ -46,8 +41,6 @@ func Quote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
-// Run executes ffmpeg with args, reporting progress on fn (which may be nil).
-// total is the expected output duration used for the percentage.
 func Run(ctx context.Context, args []string, total float64, fn func(Progress)) error {
 	cmd := exec.CommandContext(ctx, "ffmpeg", append(append([]string{}, BaseArgs...), args...)...)
 	stdout, err := cmd.StdoutPipe()
@@ -103,7 +96,6 @@ func Run(ctx context.Context, args []string, total float64, fn func(Progress)) e
 	return nil
 }
 
-// tail keeps the last few lines ffmpeg wrote to stderr.
 type tail struct {
 	mu  sync.Mutex
 	buf []byte
@@ -132,7 +124,6 @@ func (t *tail) last() string {
 	return strings.Join(keep, "\n")
 }
 
-// Version returns the ffmpeg version string ("7.1"), or "" if missing.
 func Version() string {
 	out, err := exec.Command("ffmpeg", "-hide_banner", "-version").Output()
 	if err != nil {
@@ -166,13 +157,11 @@ func loadCaps() {
 	})
 }
 
-// HasFilter reports whether this ffmpeg build has the named filter.
 func HasFilter(name string) bool {
 	loadCaps()
 	return strings.Contains(filters, " "+name+" ")
 }
 
-// HasEncoder reports whether this ffmpeg build has the named encoder.
 func HasEncoder(name string) bool {
 	loadCaps()
 	return strings.Contains(encoders, " "+name+" ")

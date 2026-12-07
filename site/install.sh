@@ -1,6 +1,4 @@
 #!/bin/sh
-# cue installer: downloads the latest release binary for this machine.
-#   curl -fsSL https://cue.srlgpta.xyz/install.sh | sh
 # Options (env): CUE_VERSION=v0.1.0  CUE_INSTALL_DIR=/usr/local/bin
 set -eu
 

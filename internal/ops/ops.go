@@ -13,16 +13,14 @@ import (
 	"github.com/saral-gupta7/cue/internal/timecode"
 )
 
-// Kind is how a field is edited.
 type Kind int
 
 const (
-	Text   Kind = iota // free text
-	Choice             // one of Options, cycled with ←/→
-	Time               // a timecode
+	Text Kind = iota
+	Choice
+	Time
 )
 
-// Field is one option of an op.
 type Field struct {
 	Key     string // also the CLI flag name
 	Label   string
@@ -34,31 +32,26 @@ type Field struct {
 	Show    func(Values) bool // nil = always shown
 }
 
-// Visible reports whether the field applies given the current values.
 func (f Field) Visible(v Values) bool { return f.Show == nil || f.Show(v) }
 
-// Values holds the chosen option values by key.
 type Values map[string]string
 
-// Plan is a ready-to-run ffmpeg invocation.
 type Plan struct {
 	Args   []string
-	Output string  // file (or folder, for frame sequences)
-	Total  float64 // expected output duration, for progress
-	MkDir  bool    // Output is a folder that must be created first
+	Output string // file (or folder, for frame sequences)
+	Total  float64
+	MkDir  bool
 }
 
-// Op is one action.
 type Op struct {
 	Name      string
 	Desc      string
 	Fields    []Field
-	MinInputs int  // merge needs 2+
+	MinInputs int
 	Inspect   bool // info: shows details instead of running ffmpeg
 	Build     func(in []*ff.Info, v Values) (*Plan, error)
 }
 
-// Defaults returns the default values of every field.
 func (o *Op) Defaults() Values {
 	v := Values{}
 	for _, f := range o.Fields {
@@ -67,7 +60,6 @@ func (o *Op) Defaults() Values {
 	return v
 }
 
-// Find returns the op with the given name.
 func Find(name string) *Op {
 	for _, o := range All {
 		if o.Name == name {
@@ -77,9 +69,6 @@ func Find(name string) *Op {
 	return nil
 }
 
-// ---- shared helpers ---------------------------------------------------------------
-
-// OutputField is appended to every op that writes a file.
 var OutputField = Field{Key: "output", Label: "output", Kind: Text, Hint: "leave empty for an automatic name"}
 
 func outPath(v Values, in *ff.Info, suffix, ext string) string {
@@ -103,7 +92,6 @@ func dotted(ext string) string {
 	return "." + ext
 }
 
-// Unique returns p, or p with -2, -3, … appended before the extension if p exists.
 func Unique(p string) string {
 	if _, err := os.Stat(p); os.IsNotExist(err) {
 		return p
@@ -118,7 +106,9 @@ func Unique(p string) string {
 	}
 }
 
-func extOf(in *ff.Info) string { return strings.ToLower(strings.TrimPrefix(filepath.Ext(in.Path), ".")) }
+func extOf(in *ff.Info) string {
+	return strings.ToLower(strings.TrimPrefix(filepath.Ext(in.Path), "."))
+}
 
 func needVideo(in *ff.Info, op string) error {
 	if in.Video() == nil {
@@ -150,7 +140,6 @@ func parseNum(v Values, key string, lo, hi float64) (float64, error) {
 
 func num(f float64) string { return strconv.FormatFloat(f, 'f', -1, 64) }
 
-// h264 returns video encoder args at the given CRF.
 func h264(crf int) []string {
 	return []string{"-c:v", "libx264", "-preset", "medium", "-crf", strconv.Itoa(crf), "-pix_fmt", "yuv420p"}
 }
@@ -166,7 +155,6 @@ func faststart(out string) []string {
 	return nil
 }
 
-// audioCodec returns encoder args for an audio-only format.
 func audioCodec(format, quality string) []string {
 	switch format {
 	case "mp3":
@@ -207,7 +195,6 @@ func atempo(f float64) string {
 	return strings.Join(parts, ",")
 }
 
-// Clamp keeps [start, end) inside the input duration.
 func span(in *ff.Info, start, end float64) (float64, float64, error) {
 	if end <= 0 || (in.Duration > 0 && end > in.Duration) {
 		end = in.Duration

@@ -1,9 +1,7 @@
-// cue site: install tabs, operations datasheet, decode headings, and a scripted replay of the TUI.
 (() => {
   const $ = (s) => document.querySelector(s);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---- install tabs + copy ------------------------------------------------------
   const cmd = $("#cmd"), copy = $("#copy");
   document.querySelectorAll(".install-tabs button").forEach((b) => {
     b.addEventListener("click", () => {
@@ -12,13 +10,12 @@
     });
   });
   copy.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(cmd.textContent); } catch (_) { /* ignore */ }
+    try { await navigator.clipboard.writeText(cmd.textContent); } catch {}
     copy.textContent = "copied ✓";
     copy.classList.add("done");
     setTimeout(() => { copy.textContent = "copy"; copy.classList.remove("done"); }, 1600);
   });
 
-  // ---- decode effect ------------------------------------------------------------
   const GLYPHS = "!<>-_\\/[]{}—=+*^?#01";
   const decode = (el, delay = 0) => {
     const text = el.dataset.text;
@@ -35,7 +32,6 @@
   };
   document.querySelectorAll("h1 .decode").forEach((el, i) => decode(el, 120 + i * 140));
 
-  // ---- operations ----------------------------------------------------------------
   // [name, desc, flags, command, note]
   const OPS = [
     ["convert", "mp4 mkv webm mov mp3 wav …", "--format --mode --quality", "ffmpeg -i talk.mov -c:v libx264 -preset medium -crf 22 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart talk-converted.mp4", "copy mode rewraps streams without re-encoding: instant and lossless when the codec fits the container."],
@@ -108,7 +104,6 @@
   });
   draw();
 
-  // ---- pipeline timing, reveal on scroll ------------------------------------------
   const pipe = $(".pipe");
   const sizePipe = () => pipe.style.setProperty("--h", (pipe.offsetHeight - 40) + "px");
   sizePipe();
@@ -121,7 +116,6 @@
   }), { threshold: 0.12 });
   document.querySelectorAll(".block").forEach((el) => { el.classList.add("reveal"); io.observe(el); });
 
-  // ---- terminal replay ----------------------------------------------------------
   const W = 68, H = 19;
   const screen = $("#screen"), caption = $("#caption");
 
@@ -158,7 +152,6 @@
     return [top, ...content.map((c) => [seg("box", "│ "), ...c, seg("", " ".repeat(Math.max(0, W - 4 - len(c)))), seg("box", " │")]), bot];
   };
   const cmdLines = (args) => {
-    // wrap a highlighted command to W-4 columns
     const words = [["c-a", "ffmpeg"], ...args.map((a) => [a.startsWith("-") && !/^-\d/.test(a) ? "c-m" : "c-f", a])];
     const lines = [[]]; let w = 0;
     for (const [cls, t] of words) {
@@ -236,7 +229,6 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const say = (s) => { caption.textContent = s; };
-
 
   async function loop() {
     if (reduce) { render(done()); say("a 412 MB interview, squeezed for Discord"); return; }

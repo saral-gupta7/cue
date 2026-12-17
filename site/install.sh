@@ -1,5 +1,5 @@
 #!/bin/sh
-# Options (env): CUE_VERSION=v0.1.0  CUE_INSTALL_DIR=/usr/local/bin
+# Options (env): CUE_VERSION=v0.2.0  CUE_INSTALL_DIR=/usr/local/bin
 set -eu
 
 REPO="saral-gupta7/cue"

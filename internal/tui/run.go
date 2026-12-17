@@ -111,7 +111,7 @@ func sizeOf(p string) int64 {
 
 var verbs = map[string]string{
 	"convert": "converting", "compress": "compressing", "trim": "trimming", "audio": "processing audio of",
-	"gif": "making a gif from", "resize": "resizing", "speed": "retiming", "rotate": "rotating",
+	"gif": "making a gif from", "resize": "resizing", "speed": "retiming", "rotate": "rotating", "filter": "filtering",
 	"merge": "merging", "frames": "grabbing frames from", "subtitles": "adding subtitles to",
 }
 

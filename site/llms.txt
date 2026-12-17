@@ -1,6 +1,6 @@
 # cue
 
-> cue is an open-source terminal UI for ffmpeg. Convert, compress, trim, make GIFs, resize, change speed, merge, extract frames and add subtitles by picking a file and a few options, with the real ffmpeg command always on screen. Written in Go.
+> cue is an open-source terminal UI for ffmpeg. Convert, compress, trim, make GIFs, resize, change speed, add filters, merge, extract frames and add subtitles by picking a file and a few options, with the real ffmpeg command always on screen. Written in Go.
 
 - Website: https://cue.srlgpta.xyz/
 - Source: https://github.com/saral-gupta7/cue
@@ -26,6 +26,7 @@ Prebuilt binaries for macOS, Linux and Windows (amd64, arm64): https://github.co
 - trim with fast keyframe or frame-accurate cuts
 - high-quality two-pass palette GIFs
 - resize, speed 0.25x to 4x with pitch-correct audio, rotate, merge clips
+- filters: black and white, sepia, warm, cool, vintage and vivid looks, plus blur, sharpen, denoise, grain and vignette
 - extract audio, remove audio, normalise loudness (EBU R128)
 - thumbnails, contact sheets, subtitles (embed or burn in), ffprobe info
 - the exact ffmpeg command is shown live; never overwrites files
@@ -37,6 +38,7 @@ cue                                 # open the UI in the current folder
 cue compress talk.mov --size 25
 cue trim talk.mp4 --start 1:10 --end 2:45 --mode precise
 cue gif demo.mp4 --start 3 --length 4 --width 640
+cue filter clip.mp4 --look vintage --effect grain
 cue resize clip.mp4 --to 720p --dry-run   # just print the ffmpeg command
 ```
 
@@ -46,6 +48,9 @@ Run `cue --help` or `cue <command> --help` for every flag.
 
 ### How do I compress a video to under 25 MB for Discord with ffmpeg?
 Run cue compress video.mp4 --size 25. cue works out the bitrate and runs ffmpeg for you, and shows the exact ffmpeg command it used.
+
+### How do I make a video black and white with ffmpeg?
+Run cue filter video.mp4 --look bw. cue runs ffmpeg with the hue=s=0 filter and keeps the original file untouched.
 
 ### Is there a GUI or TUI for ffmpeg?
 cue is a terminal UI for ffmpeg: pick a file and an operation (convert, compress, trim, gif, resize, merge and more), adjust a few options and watch it run, with the real ffmpeg command on screen.

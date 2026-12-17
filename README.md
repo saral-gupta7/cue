@@ -5,7 +5,7 @@
 **ffmpeg, minus the man page.**
 
 A calm terminal UI for the ffmpeg jobs you actually do: convert, compress, trim,
-gif, resize, merge and more. Pick a file, pick a few options, watch it run.
+gif, resize, filter, merge and more. Pick a file, pick a few options, watch it run.
 The real ffmpeg command is always on screen, so you learn as you go.
 
 [Website](https://cue.srlgpta.xyz) · [Install](#install) · [Operations](#operations) · [Scripting](#scripting)
@@ -70,6 +70,7 @@ Outputs land next to the input with a descriptive suffix (`talk-trim.mp4`,
 | `resize` | 2160p → 360p presets or a custom width; portrait-aware |
 | `speed` | 0.25× – 4× with audio kept in sync and in pitch |
 | `rotate` | 90° either way, 180°, mirror, flip |
+| `filter` | colour looks (bw, sepia, warm, cool, vintage, vivid) and effects (blur, sharpen, denoise, grain, vignette), on their own or combined |
 | `merge` | join clips: *safe* re-encodes anything together, *fast* concatenates instantly |
 | `frames` | a thumbnail, a 4×4 contact sheet, or a still every n seconds |
 | `subtitles` | embed a toggleable track, or burn in (needs ffmpeg with libass) |
@@ -83,6 +84,7 @@ Every operation is also a plain subcommand. Options are flags, defaults are sens
 cue compress talk.mov --size 25
 cue trim talk.mp4 --start 1:10 --end 2:45 --mode precise
 cue gif demo.mp4 --start 3 --length 4 --width 640
+cue filter clip.mp4 --look vintage --effect grain
 cue convert *.wav --format mp3            # runs once per file
 cue merge intro.mp4 main.mp4 outro.mp4 -o final.mp4
 cue resize clip.mp4 --to 720p --dry-run   # just print the ffmpeg command
